@@ -1,0 +1,16 @@
+# Service (type ClusterIP): one fixed address inside the cluster for the 3 Pods.
+# Requests to port 8001 of the Service go to port 8000 of the API containers.
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-service-eval
+  labels:
+    app: my-api-eval
+spec:
+  type: ClusterIP
+  selector:
+    app: my-api-eval                # sends the traffic to the Pods with this label
+  ports:
+  - port: 8001                      # port of the Service
+    protocol: TCP
+    targetPort: 8000                # port of the API container
