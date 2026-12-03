@@ -1,3 +1,5 @@
+import os
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.engine import create_engine
@@ -6,9 +8,15 @@ from sqlalchemy.engine import create_engine
 server = FastAPI(title='User API')
 
 # creating a connection to the database
-mysql_url = '' # to complete
-mysql_user = 'root
-mysql_password = '' # to complete
+# The MySQL container runs in the same Pod as the API, so the API reaches it
+# through localhost, written as its address 127.0.0.1 (with the name
+# 'localhost' the MySQL client would look for a socket file instead,
+# and that file only exists inside the MySQL container).
+mysql_url = '127.0.0.1:3306'
+mysql_user = 'root'
+# The password is not hard-coded: Kubernetes gives it to the container as the
+# environment variable MYSQL_ROOT_PASSWORD, taken from the Secret my-secret-eval.
+mysql_password = os.environ.get('MYSQL_ROOT_PASSWORD')
 database_name = 'Main'
 
 # recreating the URL connection
@@ -26,7 +34,7 @@ mysql_engine = create_engine(connection_url)
 # creating a User class
 class User(BaseModel):
     user_id: int = 0
-    username: str = 'daniel
+    username: str = 'daniel'
     email: str = 'daniel@datascientest.com'
 
 
