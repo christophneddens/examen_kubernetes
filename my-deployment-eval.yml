@@ -1,0 +1,43 @@
+# Deployment: 3 identical Pods.
+# Each Pod holds 2 containers that share the same IP address:
+#   - mysql : the database (database "Main" with the table "Users")
+#   - api   : our FastAPI API, which reaches the database at 127.0.0.1:3306
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-deployment-eval
+  labels:
+    app: my-api-eval
+spec:
+  replicas: 3                       # number of Pods
+  selector:
+    matchLabels:
+      app: my-api-eval              # the Deployment manages the Pods with this label
+  template:                         # model for each Pod
+    metadata:
+      labels:
+        app: my-api-eval            # label of each Pod (the Service uses it too)
+    spec:
+      containers:
+      # container 1: the MySQL database
+      - name: mysql
+        image: datascientest/mysql-k8s:1.0.0
+        ports:
+        - containerPort: 3306       # MySQL port
+        env:
+        - name: MYSQL_ROOT_PASSWORD # root password of the database,
+          valueFrom:
+            secretKeyRef:           # taken from the Secret
+              name: my-secret-eval
+              key: password
+      # container 2: our FastAPI API
+      - name: api
+        image: christophneddens/my-api-eval:1.0.0
+        ports:
+        - containerPort: 8000       # port of uvicorn
+        env:
+        - name: MYSQL_ROOT_PASSWORD # read in main.py with os.environ.get(),
+          valueFrom:
+            secretKeyRef:           # taken from the same Secret
+              name: my-secret-eval
+              key: password
