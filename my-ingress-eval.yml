@@ -1,0 +1,12 @@
+# Ingress: opens the API to the outside of the cluster.
+# Every request that reaches the Ingress goes to the Service, port 8001.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: my-ingress-eval
+spec:
+  defaultBackend:
+    service:
+      name: my-service-eval
+      port:
+        number: 8001
